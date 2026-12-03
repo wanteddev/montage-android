@@ -37,13 +37,13 @@ import com.wanted.android.wanted.design.util.DevicePreviews
  *         required = true,
  *         labelPlacement = WantedFormControlDefaults.LabelPlacement.Leading,
  *     ) {
- *         WantedTextField(text = name, onValueChange = { name = it })
+ *         WantedTextField(text = name, error = false, onValueChange = { name = it })
  *     }
  *     WantedFormControl(
  *         label = "담당자 연락처",
  *         labelPlacement = WantedFormControlDefaults.LabelPlacement.Leading,
  *     ) {
- *         WantedTextField(text = phone, onValueChange = { phone = it })
+ *         WantedTextField(text = phone, error = false, onValueChange = { phone = it })
  *     }
  * }
  * ```

@@ -118,6 +118,10 @@ object WantedFilterButtonContract {
         FilterButtonSize.Large -> 4.dp
     }
 
+    /** activeLabel 은 Active 상태이고 비어 있지 않을 때만 표시합니다(Web 과 동일). */
+    internal fun shouldShowFilterButtonActiveLabel(isActive: Boolean, activeLabel: String): Boolean =
+        isActive && activeLabel.isNotEmpty()
+
     @Composable
     internal fun getFilterButtonHorizontalArrangement(size: FilterButtonSize) = when (size) {
         FilterButtonSize.XSmall -> 0.dp

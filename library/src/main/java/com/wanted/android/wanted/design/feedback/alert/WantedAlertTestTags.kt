@@ -1,7 +1,9 @@
 package com.wanted.android.wanted.design.feedback.alert
 
 /**
- * [WantedAlert] 버튼의 testTag.
+ * object WantedAlertTestTags
+ *
+ * WantedAlert 버튼의 testTag 입니다. 확인·취소 버튼 각각에 하나씩 둡니다.
  *
  * 소비자는 E2E(Maestro, `maestro/`)·UiAutomator 다. 버튼(`WantedTextButton`) 글자는 터치 레이어에 가려
  * 접근성 트리에 노출되지 않아 텍스트로는 찾을 수 없다. [WantedAlert] 가 다이얼로그 윈도우 안에서
