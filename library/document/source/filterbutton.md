@@ -13,13 +13,14 @@
 *     text = "필터",
 *     activeLabel = "3",
 *     size = FilterButtonSize.Small,
+*     isActive = true,
 *     onClick = { /* 클릭 동작 */ }
 * )
 * ```
 *
 * @param text String: FilterButton에 표시될 텍스트입니다.
 * @param modifier Modifier: Modifier를 통해 스타일을 조정할 수 있습니다.
-* @param activeLabel String: 본문 텍스트 뒤에 함께 표시할 라벨(예: 선택 개수)입니다. isActive 와 무관하게 비어 있지 않으면 표시됩니다.
+* @param activeLabel String: 본문 텍스트 뒤에 함께 표시할 라벨(예: 선택 개수)입니다. isActive 가 true 이고 비어 있지 않을 때만 표시됩니다.
 * @param size FilterButtonSize: FilterButton의 크기를 정의하는 enum 값입니다 (기본값: Small).
 * @param variant FilterButtonVariant: FilterButton의 스타일입니다 (기본값: Solid).
 * @param isActive Boolean: FilterButton의 활성화 상태입니다.
@@ -48,7 +49,7 @@
 *
 * @param text String: FilterButton에 표시될 텍스트입니다.
 * @param modifier Modifier: Modifier를 통해 스타일을 조정할 수 있습니다.
-* @param activeLabel String: 본문 텍스트 뒤에 함께 표시할 라벨(예: 선택 개수)입니다. isActive 와 무관하게 비어 있지 않으면 표시됩니다.
+* @param activeLabel String: 본문 텍스트 뒤에 함께 표시할 라벨(예: 선택 개수)입니다. isActive 가 true 이고 비어 있지 않을 때만 표시됩니다.
 * @param isExpanded Boolean: FilterButton이 확장 상태인지 여부입니다 (화살표 아이콘에 반영됨).
 * @param filterButtonDefault WantedFilterButtonDefault: 외부에서 주입하는 FilterButton의 기본 설정값입니다.
 * @param interactionSource MutableInteractionSource: 사용자 인터랙션 처리를 위한 객체입니다.
@@ -93,6 +94,8 @@
     /** 텍스트 좌우 패딩입니다. 전 사이즈 공통 2dp 입니다. */
 
     /** 라벨 ↔ activeLabel 사이 간격입니다. Small·XSmall 만 2dp 입니다. */
+
+    /** activeLabel 은 Active 상태이고 비어 있지 않을 때만 표시합니다(Web 과 동일). */
 
 /**
 * data class WantedFilterButtonDefault

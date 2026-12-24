@@ -38,7 +38,7 @@
 *
 * @param contentColor Color: 콘텐츠 색상입니다.
 * @param backgroundColor Color: 배경 색상입니다. 기본값은 contentColor에 OPACITY_8을 적용한 색입니다.
-* @param outLineColor Color: 테두리 색상입니다. 기본값은 contentColor입니다.
+* @param outLineColor Color: 테두리 색상입니다. 기본값은 contentColor에 OPACITY_43을 적용한 색입니다(Line/Accent 토큰과 같은 규칙).
 */
 
 /**
@@ -64,9 +64,9 @@
 * )
 * ```
 *
-* @param contentColor Color: 콘텐츠 색상입니다. 기본값은 cyan 계열 색상입니다.
-* @param backgroundColor Color: 배경 색상입니다. 기본값은 contentColor에 OPACITY_8을 적용한 색입니다.
-* @param outLineColor Color: 테두리 색상입니다. 기본값은 contentColor입니다.
+* @param contentColor Color: 콘텐츠 색상입니다. 기본값은 foregroundAccentCyan 색상입니다.
+* @param backgroundColor Color: 배경 색상입니다. contentColor 가 기본값이면 surfaceAccentCyan, 다른 색이면 contentColor에 OPACITY_8을 적용한 색입니다.
+* @param outLineColor Color: 테두리 색상입니다. contentColor 가 기본값이면 lineAccentCyan, 다른 색이면 contentColor에 OPACITY_43을 적용한 색입니다.
 * @return WantedContentBadgeDefault: 강조 배지 구성을 반환합니다.
 */
 

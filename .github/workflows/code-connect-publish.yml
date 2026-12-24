@@ -7,10 +7,10 @@ name: Code Connect Publish on Merge
 #       → develop 이 main 에 머지될 때 이 워크플로가 게시.
 # figma/ 의 원본은 android core/wanted-library-design-system/figma/ 다. 이 저장소에서 직접 고치지 않는다(다음 sync 에 덮어쓰인다).
 #
-# 다른 워크플로와 같은 이유로 main push 대신 PR 머지(pull_request_target)로 실행한다(gihub_packages.yml 주석 참고).
+# 다른 워크플로와 같은 이유로 main push 대신 PR 머지(pull_request)로 실행한다(gihub_packages.yml 주석 참고).
 # PR 코드는 checkout 하지 않고 항상 main 을 받는다.
 on:
-  pull_request_target:
+  pull_request:
     types: [ closed ]
     branches:
       - main
@@ -35,7 +35,10 @@ permissions: {}
 
 jobs:
   publish:
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
+    # fork PR 에는 secret·쓰기 권한이 없어 건너뛴다. fork PR 을 머지했으면 수동으로 실행한다.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
     # 게시가 겹치면 서로 다른 버전으로 덮어쓸 수 있어 한 번에 하나만 돌린다. 진행 중인 실행은 취소하지 않는다.
     # queue: max — 기본(single)은 대기 실행을 하나만 두고 앞선 대기 실행을 취소한다. 그러면 figma/ 를 바꾼 머지 셋이
     # 겹칠 때 가운데 실행이 cancelled 되고, 마지막 실행은 자기 머지 직전과만 비교하므로 가운데 머지에서 지운 노드가 남는다.
