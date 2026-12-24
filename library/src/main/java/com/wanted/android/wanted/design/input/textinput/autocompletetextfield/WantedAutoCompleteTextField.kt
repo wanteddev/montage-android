@@ -2,6 +2,7 @@ package com.wanted.android.wanted.design.input.textinput.autocompletetextfield
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,7 +74,7 @@ import com.wanted.android.wanted.design.util.DevicePreviews
  * @param minLines Int: 최소 줄 수입니다.
  * @param maxWordCount Int: 입력 가능한 최대 글자 수입니다.
  * @param requiredBadge Boolean: 필수 입력 뱃지 여부입니다.
- * @param expanded Boolean: 자동완성 드롭다운의 확장 상태입니다. 컴포넌트가 상태를 보관하지 않으므로 호출부가 onExpandedChange·입력 변경에 맞춰 갱신해 넘겨야 열립니다. 기본값 false 를 그대로 두면 열리지 않습니다.
+ * @param expanded Boolean: 자동완성 드롭다운의 확장 상태입니다. 컴포넌트가 상태를 보관하지 않으므로 호출부가 onExpandedChange·입력 변경에 맞춰 갱신해 넘겨야 열립니다. 기본값 false 를 그대로 두면 열리지 않습니다. 입력 필드에 포커스가 없으면 true 여도 펼치지 않고, 포커스를 얻으면 펼칩니다.
  * @param anchorPadding Dp: 드롭다운과 필드 간 패딩입니다.
  * @param dropDownMaxHeight Dp: 드롭다운 최대 높이입니다.
  * @param sectionTitleHorizontalPadding Dp: 섹션 제목의 좌우 여백입니다.
@@ -134,9 +135,16 @@ fun WantedAutoCompleteTextField(
     bottomDirectInput: @Composable (() -> Unit)? = null,
     sectionItem: @Composable (section: Int, index: Int) -> Unit
 ) {
+    // 포커스 없는 필드에 자동 채우기·접근성 도구가 값을 넣으면 onValueChange 로 펼침 요청이 온다.
+    // 이때 펼치면 ExposedDropdownMenuBox 가 레이아웃 전에 필드에 포커스를 넣고,
+    // 필드는 이전(빈) 레이아웃으로 커서 위치를 계산하다 IllegalArgumentException 으로 죽는다.
+    // 그래서 포커스가 있을 때만 펼친다.
+    val focused = interactionSource.collectIsFocusedAsState()
+    val menuExpanded = expanded && focused.value
+
     ExposedDropdownMenuBox(
         modifier = modifier,
-        expanded = expanded,
+        expanded = menuExpanded,
         onExpandedChange = {
             onExpandedChange(it && text.isNotEmpty())
         }
@@ -179,7 +187,7 @@ fun WantedAutoCompleteTextField(
                 .heightIn(max = dropDownMaxHeight),
             anchorPadding = anchorPadding,
             containerColor = DesignSystemTheme.colors.backgroundNeutralPrimary,
-            expanded = expanded,
+            expanded = menuExpanded,
             onDismissRequest = {
                 onExpandedChange(false)
             },
@@ -236,7 +244,7 @@ fun WantedAutoCompleteTextField(
  * @param minLines Int: 최소 줄 수입니다.
  * @param maxWordCount Int: 최대 입력 글자 수입니다.
  * @param requiredBadge Boolean: 필수 입력 뱃지 여부입니다.
- * @param expanded Boolean: 드롭다운 확장 상태입니다. 컴포넌트가 상태를 보관하지 않으므로 호출부가 onExpandedChange·입력 변경에 맞춰 갱신해 넘겨야 열립니다. 기본값 false 를 그대로 두면 열리지 않습니다.
+ * @param expanded Boolean: 드롭다운 확장 상태입니다. 컴포넌트가 상태를 보관하지 않으므로 호출부가 onExpandedChange·입력 변경에 맞춰 갱신해 넘겨야 열립니다. 기본값 false 를 그대로 두면 열리지 않습니다. 입력 필드에 포커스가 없으면 true 여도 펼치지 않고, 포커스를 얻으면 펼칩니다.
  * @param anchorPadding Dp: 필드와 드롭다운 간 간격입니다.
  * @param dropDownMaxHeight Dp: 드롭다운 최대 높이입니다.
  * @param sectionTitleHorizontalPadding Dp: 섹션 제목 여백입니다.
@@ -295,9 +303,13 @@ fun WantedAutoCompleteTextField(
     topDirectInput: @Composable (() -> Unit)? = null,
     bottomDirectInput: @Composable (() -> Unit)? = null
 ) {
+    // String 버전과 같은 이유로 포커스가 있을 때만 펼친다.
+    val focused = interactionSource.collectIsFocusedAsState()
+    val menuExpanded = expanded && focused.value
+
     ExposedDropdownMenuBox(
         modifier = modifier,
-        expanded = expanded,
+        expanded = menuExpanded,
         onExpandedChange = {
             onExpandedChange(it && value.text.isNotEmpty())
         }
@@ -340,7 +352,7 @@ fun WantedAutoCompleteTextField(
                 .heightIn(max = dropDownMaxHeight),
             anchorPadding = anchorPadding,
             containerColor = DesignSystemTheme.colors.backgroundNeutralPrimary,
-            expanded = expanded,
+            expanded = menuExpanded,
             onDismissRequest = {
                 onExpandedChange(false)
             },

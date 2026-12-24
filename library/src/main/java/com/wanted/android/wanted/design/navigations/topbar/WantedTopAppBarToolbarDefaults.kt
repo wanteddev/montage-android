@@ -19,8 +19,6 @@ object WantedTopAppBarToolbarDefaults {
     val SlotItemSpacing: Dp = 8.dp
 }
 
-/**
- * Variant 가 toolbar 영역을 그리는지 여부입니다. Floating 은 toolbar 를 쓰지 않습니다.
- */
+// Variant 가 toolbar 영역을 그리는지 여부입니다. Floating 은 toolbar 를 쓰지 않습니다.
 internal val Variant.supportsToolbar: Boolean
     get() = this != Variant.Floating

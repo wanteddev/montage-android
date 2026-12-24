@@ -14,6 +14,15 @@ import androidx.compose.ui.unit.dp
  */
 object WantedTextFieldDefaults {
 
+    /** 기본 최대 행 수입니다. DEFAULT_MIN_LINE 과 함께 1 이면 single line 으로 동작합니다. */
+    const val DEFAULT_MAX_LINE = 1
+
+    /** 기본 최소 행 수입니다. */
+    const val DEFAULT_MIN_LINE = 1
+
+    /** 기본 최대 글자 수입니다. */
+    const val DEFAULT_MAX_WORD_COUNT = 2000
+
     /**
      * enum class Status
      *
@@ -35,40 +44,33 @@ object WantedTextFieldDefaults {
      * 각 크기에 따라 padding, radius, 최소 높이, 입력 typography, 아이콘 크기가 달라집니다.
      * - Large: 큰 크기입니다. (최소 높이 48dp)
      * - Medium: 중간 크기입니다. (최소 높이 40dp)
+     *
+     * @property containerPadding Dp: 컨테이너 안쪽 여백입니다.
+     * @property borderRadius Dp: 컨테이너 모서리 반경입니다.
+     * @property minHeight Dp: 컨테이너 최소 높이입니다.
+     * @property iconSize Dp: 아이콘 크기입니다.
+     * @property iconBoxSize Dp: 아이콘 영역(슬롯) 크기입니다. 아이콘 자체보다 큰 정사각 영역을 차지합니다.
      */
-    enum class Size {
-        Large,
-        Medium
+    enum class Size(
+        internal val containerPadding: Dp,
+        internal val borderRadius: Dp,
+        internal val minHeight: Dp,
+        internal val iconSize: Dp,
+        internal val iconBoxSize: Dp
+    ) {
+        Large(
+            containerPadding = 8.dp,
+            borderRadius = 14.dp,
+            minHeight = 48.dp,
+            iconSize = 20.dp,
+            iconBoxSize = 24.dp
+        ),
+        Medium(
+            containerPadding = 6.dp,
+            borderRadius = 12.dp,
+            minHeight = 40.dp,
+            iconSize = 18.dp,
+            iconBoxSize = 20.dp
+        )
     }
 }
-
-internal val WantedTextFieldDefaults.Size.containerPadding: Dp
-    get() = when (this) {
-        WantedTextFieldDefaults.Size.Large -> 8.dp
-        WantedTextFieldDefaults.Size.Medium -> 6.dp
-    }
-
-internal val WantedTextFieldDefaults.Size.borderRadius: Dp
-    get() = when (this) {
-        WantedTextFieldDefaults.Size.Large -> 14.dp
-        WantedTextFieldDefaults.Size.Medium -> 12.dp
-    }
-
-internal val WantedTextFieldDefaults.Size.minHeight: Dp
-    get() = when (this) {
-        WantedTextFieldDefaults.Size.Large -> 48.dp
-        WantedTextFieldDefaults.Size.Medium -> 40.dp
-    }
-
-internal val WantedTextFieldDefaults.Size.iconSize: Dp
-    get() = when (this) {
-        WantedTextFieldDefaults.Size.Large -> 20.dp
-        WantedTextFieldDefaults.Size.Medium -> 18.dp
-    }
-
-// Size별 아이콘 영역(슬롯) 크기 토큰입니다. 아이콘 자체보다 큰 정사각 영역을 차지합니다.
-internal val WantedTextFieldDefaults.Size.iconBoxSize: Dp
-    get() = when (this) {
-        WantedTextFieldDefaults.Size.Large -> 24.dp
-        WantedTextFieldDefaults.Size.Medium -> 20.dp
-    }
