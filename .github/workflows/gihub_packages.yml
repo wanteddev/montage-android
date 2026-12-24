@@ -28,6 +28,7 @@ jobs:
       cancel-in-progress: false
       queue: max
     runs-on: self-hosted
+    # 패키지·태그·Release 는 실행마다 발급되는 GITHUB_TOKEN 으로 만든다. 개인 토큰은 주인의 권한이 바뀌면 배포가 멈춘다.
     permissions:
       contents: write
       packages: write
@@ -65,7 +66,7 @@ jobs:
       - name: Check published version
         id: published
         env:
-          GH_TOKEN: ${{ secrets.WANTED_DEV_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           GROUP=$(grep '^groupId=' library/publish.properties | cut -d '=' -f2 | tr -d ' ')
           ARTIFACT=$(grep '^artifactId=' library/publish.properties | cut -d '=' -f2 | tr -d ' ')
@@ -94,13 +95,13 @@ jobs:
         if: steps.published.outputs.exists != 'true'
         env:
           GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.WANTED_DEV_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           ./gradlew :library:publishReleasePublicationToGithubPackagesRepository --stacktrace
 
       - name: Create & Push Tag
         env:
-          GITHUB_TOKEN: ${{ secrets.WANTED_DEV_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           ALREADY_PUBLISHED: ${{ steps.published.outputs.exists }}
         run: |
           git config --local user.name "deploy-bot"
@@ -149,7 +150,7 @@ jobs:
 
       - name: Create GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.WANTED_DEV_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           TAG_NAME="v${{env.VERSION_CODE}}"
           

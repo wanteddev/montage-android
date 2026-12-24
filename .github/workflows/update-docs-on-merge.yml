@@ -15,7 +15,7 @@ on:
         required: true
         default: "main"
 
-# GITHUB_TOKEN 은 쓰지 않는다. 저장소는 토큰 없이 받고(공개 저장소), 문서 커밋은 WANTED_DEV_TOKEN 으로 push 한다.
+# GITHUB_TOKEN 은 쓰지 않는다. 저장소는 토큰 없이 받고(공개 저장소), 문서 커밋은 montage-actions 봇(GitHub App) 토큰으로 push 한다.
 # (같은 job 에서 다른 저장소의 액션 validate-docs 를 실행하므로 GITHUB_TOKEN 권한은 주지 않는다)
 permissions: {}
 
@@ -98,11 +98,44 @@ jobs:
           files: library/document/md/*.{md,mdx}
           mobile-source: true
 
-      # 문서 커밋은 PR 없이 main 에 바로 push 한다(의도 — main ruleset 우회 권한이 있는 WANTED_DEV_TOKEN 으로).
+      # 문서 커밋은 PR 없이 main 에 바로 push 한다(의도 — main ruleset 우회 목록에 있는 montage-actions 봇으로).
+      # 외부 액션이 정책으로 막혀 있어 토큰을 직접 발급한다(auto-deploy-docs.yml 과 같은 방식).
+      # 권한은 이 저장소의 contents 쓰기로만 좁힌다. self-hosted 러너에 jq 가 없을 수 있어 gh 의 --jq 로 읽는다.
+      - name: Generate GitHub App Token
+        id: app-token
+        env:
+          APP_ID: ${{ secrets.BOT_APP_ID }}
+          PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          # gh 는 GH_TOKEN 이 비면 실행되지 않는다. 실제 인증은 아래 Authorization 헤더(JWT)로 한다.
+          GH_TOKEN: unused
+        run: |
+          set -euo pipefail
+
+          b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+          now=$(date +%s)
+          header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+          payload=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$APP_ID" | b64url)
+          unsigned="${header}.${payload}"
+
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" > "$key_file"
+          signature=$(printf '%s' "$unsigned" | openssl dgst -sha256 -sign "$key_file" | b64url)
+          jwt="${unsigned}.${signature}"
+          echo "::add-mask::${jwt}"
+
+          installation_id=$(gh api -H "Authorization: Bearer ${jwt}" "repos/${GITHUB_REPOSITORY}/installation" --jq '.id')
+          token=$(printf '{"repositories":["%s"],"permissions":{"contents":"write"}}' "${GITHUB_REPOSITORY#*/}" \
+            | gh api -X POST -H "Authorization: Bearer ${jwt}" "app/installations/${installation_id}/access_tokens" --input - --jq '.token')
+
+          echo "::add-mask::${token}"
+          echo "token=${token}" >> "$GITHUB_OUTPUT"
+
       # 토큰은 push URL 에만 넣고 remote 설정에는 남기지 않는다.
       - name: Commit & Push Design System Docs
         env:
-          PUSH_TOKEN: ${{ secrets.WANTED_DEV_TOKEN }}
+          PUSH_TOKEN: ${{ steps.app-token.outputs.token }}
           TARGET_BRANCH: ${{ github.event.inputs.branch || 'main' }}
         run: |
           git config --local user.name "deploy-bot"
