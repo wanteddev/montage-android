@@ -9,6 +9,7 @@ on:
   # squash 머지 커밋 본문에 하위 커밋 메시지가 붙는데, 그중 대괄호로 감싼 skip ci 문구(#64 커밋 설명)가 있으면
   # GitHub 이 push 워크플로우 런을 아예 만들지 않는다(v4.0.4·v4.1.0 CD 미실행).
   # PR 이벤트는 PR HEAD 커밋 메시지만 보므로 squash 본문의 영향을 받지 않는다.
+  # 단, PR 의 마지막 커밋 메시지에 그 문구가 있으면 머지해도 시작되지 않는다. 이때는 수동으로 실행한다.
   # pull_request_target 은 쓰지 않는다 — GitHub 이 공개 저장소에서 기본으로 막아 startup_failure 로 끝난다(v4.2.0 CD 미실행).
   # PR 코드는 checkout 하지 않고 항상 main 을 받는다.
   pull_request:
