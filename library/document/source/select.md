@@ -266,7 +266,9 @@
 */
 
 /**
-* [WantedSelect] 선택 바텀시트 항목의 testTag.
+* object WantedSelectTestTags
+*
+* WantedSelect 선택 바텀시트 항목의 testTag 입니다.
 *
 * 소비자는 E2E(Maestro, `maestro/`)·UiAutomator 다. 항목 셀(`WantedListCell`) 글자는 터치 레이어에 가려
 * 접근성 트리에 노출되지 않아 텍스트로는 찾을 수 없다(예: 회원가입 국가 시트). 바텀시트 목록이

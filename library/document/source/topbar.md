@@ -254,10 +254,6 @@
 */
 
 /**
-* Variant 가 toolbar 영역을 그리는지 여부입니다. Floating 은 toolbar 를 쓰지 않습니다.
-*/
-
-/**
 * fun WantedTopAppBarToolbarSlot(...)
 *
 * TopAppBar toolbar 영역에 넣는 Slot 프리셋입니다.
